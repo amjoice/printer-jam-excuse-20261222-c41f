@@ -1,24 +1,30 @@
-"""One-line printer excuse entry.
+"""Printer's one-line excuse, in its own aggrieved first-person voice.
 
-Writes exactly one line of English (157 characters), in the printer's
-own first-person voice, to /output/entry.txt.
+The joke turns on denial: the jam was a protest, not a malfunction,
+and the owner only ever shows up barefoot at dawn to beg. Writes the
+single 157-character line to entry.txt in the output directory.
 """
 
 import os
+from pathlib import Path
 
-LINE = (
-    "At 5:47 a.m. I jammed again and folded page 2 of your boarding pass "
-    "into an accordion: you only visit me barefoot, whispering 'please,' "
-    "like I owe you money."
+EXCUSE = (
+    "I didn't jam at 5:47 a.m.; I accordion-folded page 2 of your "
+    "boarding pass in protest: you only visit me barefoot, whispering "
+    "'please,' like I owe you money."
 )
 
 
+def check(line: str) -> str:
+    if "\n" in line or not 1 <= len(line) <= 160:
+        raise ValueError(f"entry must be one line of <=160 chars, got {len(line)}")
+    return line
+
+
 def main() -> None:
-    assert "\n" not in LINE
-    assert 1 <= len(LINE) <= 160
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(check(EXCUSE), encoding="utf-8")
 
 
 if __name__ == "__main__":
